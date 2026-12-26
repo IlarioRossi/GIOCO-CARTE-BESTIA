@@ -2,7 +2,7 @@
    Conserva il gioco sul telefono, cosi' funziona anche senza internet.
    A ogni versione cambia VERSIONE: il telefono se ne accorge e scarica i file nuovi. */
 const PREFISSO = 'bestia5-';
-const VERSIONE = PREFISSO + 'V45-6233f522';
+const VERSIONE = PREFISSO + 'V46-35ffa06a';
 const FILE = ['index.html', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {

@@ -81,7 +81,7 @@ h1{font-size:clamp(28px,7vw,42px);font-weight:700}
 .bt{display:flex;gap:8px}
 </style>
 <header>
-  <div class="hs"><span class="bt"><button class="btn" data-act="quit" id="qb" hidden>Abbandona</button></span></div>
+  <div class="hs"><span class="bt"><button class="btn" data-act="quit" id="qb" aria-label="Abbandona la partita" title="Abbandona la partita" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
 </header>
 
 <style>
@@ -90,7 +90,8 @@ main{max-width:900px;margin:auto;padding:0 12px 40px}
 #s2{grid-column:2;grid-row:1;justify-self:center}
 #mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:12px;line-height:1}
 #mid .card{--cw:min(56px,24cqw,15cqh)}
-header,.hs{justify-content:center}
+header,.hs{justify-content:flex-end}
+#qb{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;place-items:center}#qb:not([hidden]){display:grid}#qb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 #tlv{position:absolute;left:10px;top:7px;font-size:12px;line-height:1.3;color:#d9eadf;opacity:.85;pointer-events:none;text-align:left}
 #tinfo{position:absolute;right:10px;top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;line-height:1;pointer-events:none}
 #tinfo .mano{font-size:12px;color:#d9eadf;opacity:.85;white-space:nowrap}
@@ -102,6 +103,14 @@ header,.hs{justify-content:center}
 .seat{text-align:center;padding:6px 4px;border-radius:12px;transition:box-shadow .2s}
 .seat.turn{box-shadow:0 0 0 3px var(--acc)}
 .nm{font-weight:700}
+.avw{position:relative;width:fit-content;margin:0 auto}
+.moons{display:flex;flex-direction:column;gap:1px;flex:none}
+.avw .moons{position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%)}
+.moons svg{width:12px;height:12px;display:block;fill:#ffd75a;stroke:#5a3d00;stroke-width:1.5}
+html.full #s0{column-gap:7px}#s0 .who{gap:5px}
+#s0{transition:transform .25s}.table.d0 #s0{transform:translateX(14px)}
+.moons svg.off{fill:#ffffff1f;stroke:#ffffff73}
+.seat .tag{font-size:12px;padding-left:6px;padding-right:6px;margin-left:0;margin-right:0;white-space:nowrap}
 .avatar{width:40px;height:40px;border-radius:50%;border:2px solid #000;box-shadow:0 2px 6px #0007;margin:0 auto 3px;background:#888 center/cover no-repeat;transition:box-shadow .2s}
 .seat.turn .avatar{box-shadow:0 0 0 3px #ffd75a,0 0 14px #ffd75acc}
 html.full .avatar{width:32px;height:32px}
@@ -237,6 +246,7 @@ html.full #hand{--hw:min(15vw,66px,calc(var(--vh,700px)*.075))}
       <li>Si risponde al seme e, se si può, si supera la carta che sta prendendo. Senza il seme si gioca briscola, superando quella più alta se possibile.</li>
       <li>Il piatto va a chi fa 3 prese, o a chi ne fa 2 se nessun altro ne ha 2. Altrimenti si salva per la mano dopo.</li>
       <li>Chi bussa e non fa prese va in bestia: versa nel piatto una somma pari al piatto.</li>
+      <li><b>Buio:</b> chi parla per primo, cioè il giocatore dopo il mazziere, può chiamare il buio invece di bussare o passare. Giocano tutti e quattro con le carte ricevute, senza cambio. Per il resto vale tutto come in una mano normale: chi non fa prese va in bestia. Ogni giocatore può chiamarlo al massimo due volte per partita: le due lune accanto alla faccina dicono quante chiamate gli restano.</li>
       <li>Con la spunta «Terzo obbligatorio» (in Nuova partita): se bussano esattamente in due, il mazziere deve entrare come terzo; se il mazziere è già uno dei due, entra il primo che ha passato dopo di lui. Chi entra per obbligo gioca come gli altri: può cambiare le carte, deve superare e, se non fa prese, va in bestia. Con un solo bussante vale la regola normale.</li>
       <li>La partita finisce quando qualcuno resta senza fiches: vince chi ne ha di più e prende anche le fiches rimaste nel piatto (in caso di pari, se le dividono).</li>
       <li>Non si gioca con il piatto sicuro né con le varianti (giro cieco, buio, cucù, a perdere).</li>
@@ -274,7 +284,7 @@ const NM={1:'Asso',2:'Due',3:'Tre',4:'Quattro',5:'Cinque',6:'Sei',7:'Sette',8:'F
 /* forza di presa: Re, Cavallo, Fante, 7 … 2, Asso */
 const ST={10:10,9:9,8:8,7:7,6:6,5:5,4:4,3:3,2:2,1:1};
 /* versione del gioco: aggiornarla a ogni nuova versione del file */
-const VERSION='Ver.45';
+const VERSION='Ver.46';
 /* pulsante Esci: compare solo nell'app Android che espone AndroidApp.exit() */
 const canExit=(()=>{try{return !!(window.AndroidApp&&typeof window.AndroidApp.exit==='function')}catch(e){return false}})();
 const DIFF=['Facile','Medio','Difficile'];
@@ -393,6 +403,21 @@ function aiChange(p){
   if(dOf(p)===0)return h.filter(c=>c.s!==tr&&ST[c.v]<6&&rnd()<.6);
   return h.filter(c=>!keep(c,tr));
 }
+/* buio: giocano tutti e quattro senza cambio; si chiama con carte buone.
+   SV.bv manca nelle mani salvate con le soglie precedenti: si riprendono con quelle, per restare identiche */
+function aiBuio(p){
+  const nv=!!SV.bv;
+  const h=G.P[p].hand,tr=G.trump,D=dOf(p);
+  if(D===0)return rnd()<(h.some(c=>c.s===tr||ST[c.v]===10)?(nv?.35:.15):(nv?.12:.04));
+  if(D===1){let s=0;for(const c of h){if(c.s===tr)s+=ST[c.v]/10+.6;else if(ST[c.v]===10)s+=.8;else if(ST[c.v]===9)s+=.4}return s>=(nv?2.4:3.2)}
+  const N=220,act=[0,1,2,3],o=(G.dealer+1)%4,known=new Set([...h,G.bris].map(cid)),base=deck40().filter(c=>!known.has(cid(c)));let ev=0;
+  for(let n=0;n<N;n++){
+    const pool=shuffle(base.slice()),H={};let k=0;
+    for(const q of act){H[q]=q===p?h.slice():pool.slice(k,k+5);if(q!==p)k+=5}
+    ev+=playout(H,[],o,act,tr,[0,0,0,0],p,null);
+  }
+  return ev/N>(nv?.15:.4);
+}
 function aiDeclare(p,second){
   const h=G.P[p].hand,tr=G.trump;
   const D=dOf(p);
@@ -455,13 +480,13 @@ function sortH(){const tr=G.trump;G.P[0].hand.sort((a,b)=>((a.s===tr?9:a.s)-(b.s
 function start(){
   tok++;pend=null;
   const myName=esc(cfg.n.trim()||'Tu');
-  G={start:cfg.f,P:NAMES.map((n,i)=>({name:i===0?myName:n,human:i===0,fi:cfg.f,hand:[],tricks:0,st:'wait'})),dealer:cryptoSeed()[0]%4,piatto:0,posta:cfg.p,diff:cfg.d,no:0,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,av:cfg.a,t3:cfg.t3};
+  G={start:cfg.f,P:NAMES.map((n,i)=>({name:i===0?myName:n,human:i===0,fi:cfg.f,hand:[],tricks:0,st:'wait',buio:2})),dealer:cryptoSeed()[0]%4,piatto:0,posta:cfg.p,diff:cfg.d,no:0,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,av:cfg.a,t3:cfg.t3};
   setTlv();
   loop(tok);
 }
 function resumeGame(S){
   tok++;pend=null;
-  G={start:S.start,P:S.names.map((n,i)=>({name:n,human:i===0,fi:S.fi[i],hand:[],tricks:0,st:'wait'})),dealer:S.dealer,piatto:S.piatto,posta:S.posta,diff:S.diff,no:S.no,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,resume:S,av:S.av!=null?S.av:cfg.a,t3:S.t3===true};
+  G={start:S.start,P:S.names.map((n,i)=>({name:n,human:i===0,fi:S.fi[i],hand:[],tricks:0,st:'wait',buio:Array.isArray(S.bu)?S.bu[i]:2})),dealer:S.dealer,piatto:S.piatto,posta:S.posta,diff:S.diff,no:S.no,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,resume:S,av:S.av!=null?S.av:cfg.a,t3:S.t3===true};
   setTlv();
   loop(tok);
 }
@@ -470,11 +495,11 @@ async function loop(t){try{for(;;){await hand(t);if(G.over)return}}catch(e){if(e
 async function hand(t){
   const P=G.P;
   if(G.resume){SV=G.resume;G.resume=null;G.replay=SV.acts.slice()}
-  else{SV={no:G.no,dealer:G.dealer,piatto:G.piatto,fi:P.map(x=>x.fi),names:P.map(x=>x.name),diff:G.diff,posta:G.posta,start:G.start,av:G.av,t3:G.t3,seed:cryptoSeed(),acts:[]};G.replay=[];saveGame()}
+  else{SV={no:G.no,dealer:G.dealer,piatto:G.piatto,fi:P.map(x=>x.fi),names:P.map(x=>x.name),diff:G.diff,posta:G.posta,start:G.start,av:G.av,t3:G.t3,bu:P.map(x=>x.buio),bv:1,seed:cryptoSeed(),acts:[]};G.replay=[];saveGame()}
   seedRnd(SV.seed);
   G.no++;
   Object.assign(G,{trick:[],played:[],voids:[0,1,2,3].map(()=>new Set()),disc:[[],[],[],[]],act:[],win:-1,msg:''});
-  P.forEach(x=>{x.hand=[];x.tricks=0;x.st='wait';x.forced=false});
+  P.forEach(x=>{x.hand=[];x.tricks=0;x.st='wait';x.forced=false;x.bl=false});
   G.bris=null;render();
   {let ms=0;for(let p=0;p<4;p++)ms=Math.max(ms,coinFly(pileEl(p),potEl(),Math.min(G.posta,3)));if(ms)await wait(ms+60,t)}
   P.forEach(x=>{x.fi-=G.posta;G.piatto+=G.posta});render();
@@ -496,18 +521,28 @@ async function hand(t){
   log(`Briscola: ${cname(G.bris)}.`);
   render();await wait(600,t);
 
+  let buio=-1;
   for(const q of ord){
     G.turn=q;let yes;
     if(P[q].human)yes=await ask('dich');
-    else{G.msg=`${P[q].name} sta pensando…`;render();await wait(850,t);yes=aiDeclare(q)}
+    /* SV.bu manca nelle mani salvate prima della Ver.46: li' gli avversari non chiamano il buio, per riprenderle identiche */
+    else{G.msg=`${P[q].name} sta pensando…`;render();await wait(850,t);yes=q===ord[0]&&P[q].buio>0&&SV.bu&&aiBuio(q)?'buio':aiDeclare(q)}
     if(t!==tok)throw 'stop';
+    if(yes==='buio'){buio=q;break}
     P[q].st=yes?'in':'out';log(`${P[q].name} ${yes?'bussa':'passa'}.`);render();
   }
   G.turn=-1;
+  /* buio: chiamato dal primo di mano, giocano tutti con le carte ricevute, senza cambio */
+  if(buio>=0){
+    P[buio].buio--;P.forEach((x,i)=>{x.st='in';x.bl=i===buio;x.forced=i!==buio});
+    log(`${P[buio].name} chiama il buio: giocano tutti, senza cambio.`);
+    G.msg=P[buio].human?'Hai chiamato il buio: giocano tutti!':`${P[buio].name} chiama il buio: giocano tutti!`;
+    render();await wait(2000,t);G.msg='';
+  }
   let ins=ord.filter(q=>P[q].st==='in');
   if(!ins.length){log('Passano tutti: il piatto resta per la prossima mano.');await endHand(t,null);return}
   /* terzo obbligatorio: se bussano esattamente in due entra il mazziere; se il mazziere è già dentro, il primo che ha passato dopo di lui */
-  if(G.t3&&ins.length===2){
+  if(buio<0&&G.t3&&ins.length===2){
     const f=P[G.dealer].st==='out'?G.dealer:ord.find(q=>P[q].st==='out');
     P[f].st='in';P[f].forced=true;
     log(`Hanno bussato in due: ${nmid(P[f].name)} entra per obbligo come terzo.`);
@@ -539,8 +574,8 @@ async function hand(t){
   if(shown){G.msg='Chi ha passato scarta le carte…';render();await wait(1300,t)}
   G.act=ins.slice().sort((a,b)=>a-b);
 
-  G.phase='cambio';
-  for(const q of ins){
+  if(buio<0)G.phase='cambio';
+  for(const q of buio<0?ins:[]){
     G.turn=q;let ch;
     if(P[q].human){G.sel=new Set();ch=await ask('cambio')}
     else{G.msg=`${P[q].name} sceglie le carte da cambiare…`;render();await wait(750,t);ch=aiChange(q)}
@@ -617,22 +652,24 @@ async function endHand(t,act,solo){
 /* ---------- disegno ---------- */
 function seat(p){
   const x=G.P[p];
-  const tg=x.st==='in'?(x.forced?'<span class="tag in">Obbligato</span>':'<span class="tag in">Bussa</span>'):x.st==='out'?'<span class="tag out">Passa</span>':'';
+  const tg=x.st==='in'?(x.bl?'<span class="tag in">Buio</span>':x.forced?'<span class="tag in">Obbligato</span>':'<span class="tag in">Bussa</span>'):x.st==='out'?'<span class="tag out">Passa</span>':'';
   const dl=G.dealer===p?'<span class="tag">Mazziere</span>':'';
   const backs=p?`<div class="backs">${x.hand.map(()=>card(null)).join('')}</div>`:'';
-  const who=p?`<div class="avatar" aria-hidden="true"></div><div class="nm">${x.name}</div>`:`<div class="who"><div class="avatar fA${G.av||0}" aria-hidden="true"></div><div class="nm">${x.name}</div></div>`;
+  const mo=`<span class="moons" role="img" aria-label="Buio: ${x.buio} su 2 chiamate rimaste">${[0,1].map(i=>`<svg viewBox="0 0 24 24" class="${i<x.buio?'':'off'}"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z"/></svg>`).join('')}</span>`;
+  const who=p?`<div class="avw"><div class="avatar" aria-hidden="true"></div>${mo}</div><div class="nm">${x.name}</div>`:`<div class="who"><div class="avatar fA${G.av||0}" aria-hidden="true"></div>${mo}<div class="nm">${x.name}</div></div>`;
   return `${who}<div class="fi">${pileHTML(x.fi)}</div><div>${dl}${tg}</div><div class="pips" aria-label="${x.tricks} prese">${'<span class="pip"></span>'.repeat(x.tricks)}</div>${backs}`;
 }
 const noMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const DECKPOS=[[4.3,93],[90,92],[80,26],[10,92]];
 function showDeck(){
-  hideDeck(true);
+  hideDeck(true);$('.table').classList.toggle('d0',G.dealer===0);
   const g=document.createElement('div');g.id='deck';
   const [x,y]=DECKPOS[G.dealer];g.style.left=x+'%';g.style.top=y+'%';
   g.innerHTML=card(null);$('#fx').appendChild(g);
 }
+/* .d0: distribuisci tu, la tua riga si sposta un po' a destra per lasciare posto al mazzo */
 function hideDeck(now){
-  const g=$('#deck');if(!g)return;
+  if(!now)$('.table').classList.remove('d0');const g=$('#deck');if(!g)return;
   if(now||replaying()){g.remove();return}
   g.id='';g.classList.add('out');setTimeout(()=>g.remove(),550);
 }
@@ -754,7 +791,7 @@ function render(){
   }).join(''):`<p class="empty">${me.st==='out'?'Hai passato: guarda come va la mano.':''}</p>`;
   let a;
   if(k==='dich2')a=`<p id="msg">Ha bussato solo ${nmid(G.P[G.solo].name)}: entri anche tu?</p><button class="btn pri" data-act="bussa">Entro</button><button class="btn" data-act="passa">No</button>`;
-  else if(k==='dich')a=`<p id="msg">La briscola è ${SU[G.trump]}. Bussi o passi?</p><button class="btn pri" data-act="bussa">Busso</button><button class="btn" data-act="passa">Passo</button>`;
+  else if(k==='dich')a=`<p id="msg">La briscola è ${SU[G.trump]}. Bussi o passi?</p><button class="btn pri" data-act="bussa">Busso</button><button class="btn" data-act="passa">Passo</button>${(G.dealer+1)%4===0&&G.P[0].buio>0?`<button class="btn" data-act="buio" aria-label="Chiama il buio, chiamate rimaste ${G.P[0].buio}">Buio (${G.P[0].buio})</button>`:''}`;
   else if(k==='cambio'){const n=G.sel.size;a=`<p id="msg">${G.P[0].forced?'Entri per obbligo: tocca le carte da cambiare.':'Tocca le carte da cambiare, poi conferma.'}</p><button class="btn pri" data-act="cambia">${n?'Cambia '+n+(n===1?' carta':' carte'):'Sono servito'}</button>`}
   else if(k==='gioca')a=`<p id="msg">Tocca a te: gioca una delle carte evidenziate.</p>`;
   else a=G.phase==='over'?`<p id="msg">Partita finita.</p><button class="btn pri" data-act="rematch">Rivincita</button>`:`<p id="msg">${G.phase==='fine'?'Mano finita.':G.msg}</p>`;
@@ -806,13 +843,13 @@ function summary(){
     return `<tr><td>${x.name}</td><td>${inn&&!r.solo?x.tricks:'–'}</td><td class="${d>0?'pos':d<0?'neg':''}">${es}</td><td>${x.fi}</td></tr>`;
   }).join('');
   const head=headOf(r);
-  showOv(`<h2>${head}</h2><table class="res"><thead><tr><th>Giocatore</th><th>Prese</th><th>Esito</th><th>Fiches</th></tr></thead><tbody>${rows}</tbody></table><p>Nel piatto per la prossima mano: <b>${G.piatto}</b>, più le poste.</p><div class="row"><button class="btn pri" data-act="next">Prossima mano</button></div>`);
+  showOv(`<h2>${head}</h2><table class="res"><thead><tr><th>Giocatore</th><th>Prese</th><th>Esito</th><th>Fiches</th></tr></thead><tbody>${rows}</tbody></table><p>Nel piatto per la prossima mano: <b>${G.piatto}</b>, più le poste.</p><div class="row"><button class="btn pri" data-act="next">Prossima mano</button>${canExit?'<button class="btn" data-act="exit">Esci</button>':''}</div>`);
 }
 let draft=null;
 function setup(){
   const v=draft||cfg;draft=null;
   showOv(`<h2 class="ctr">Nuova partita</h2><p class="ctr">Tu contro tre giocatori simulati</p>
-  <label id="dl" class="ctr">Scegli la difficoltà degli avversari</label><div class="seg" role="group" aria-labelledby="dl">${DIFF.map((d,i)=>`<button data-act="diff" data-d="${i}" aria-pressed="${cfg.d===i}">${d}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Difficoltà degli avversari">${DIFF.map((d,i)=>`<button data-act="diff" data-d="${i}" aria-pressed="${cfg.d===i}">${d}</button>`).join('')}</div>
   <label for="nm">Il tuo nome</label><input id="nm" type="text" maxlength="16" autocomplete="given-name" placeholder="Tu" value="${esc(v.n)}">
   <label id="fl" class="ctr">Scegli la tua faccina</label><div class="faces" role="group" aria-labelledby="fl">${[0,1,2,3,4,5].map(i=>`<button class="fA${i}" data-act="face" data-a="${i}" aria-pressed="${cfg.a===i}" aria-label="Faccina ${i+1}"></button>`).join('')}</div>
   <label for="fi">Fiches iniziali</label><input id="fi" type="number" inputmode="numeric" min="5" max="10000" value="${esc(v.f)}">
@@ -855,6 +892,7 @@ document.addEventListener('click',e=>{
   else if(pend){
     const k=pend.kind,r=pend.res;
     if((k==='dich'||k==='dich2')&&(a==='bussa'||a==='passa')){pend=null;r(a==='bussa')}
+    else if(k==='dich'&&a==='buio'&&(G.dealer+1)%4===0&&G.P[0].buio>0){pend=null;r('buio')}
     else if(k==='cambio'&&a==='cambia'){pend=null;r(G.P[0].hand.filter(c=>G.sel.has(cid(c))))}
     else if(k==='next'&&a==='next'){pend=null;hideOv();r()}
   }
