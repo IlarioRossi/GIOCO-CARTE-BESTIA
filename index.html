@@ -246,8 +246,8 @@ html.full #hand{--hw:min(15vw,66px,calc(var(--vh,700px)*.075))}
       <li>Si risponde al seme e, se si può, si supera la carta che sta prendendo. Senza il seme si gioca briscola, superando quella più alta se possibile.</li>
       <li>Il piatto va a chi fa 3 prese, o a chi ne fa 2 se nessun altro ne ha 2. Altrimenti si salva per la mano dopo.</li>
       <li>Chi bussa e non fa prese va in bestia: versa nel piatto una somma pari al piatto.</li>
-      <li><b>Buio:</b> chi parla per primo, cioè il giocatore dopo il mazziere, può chiamare il buio invece di bussare o passare. Giocano tutti e quattro con le carte ricevute, senza cambio. Per il resto vale tutto come in una mano normale: chi non fa prese va in bestia. Ogni giocatore può chiamarlo al massimo due volte per partita: le due lune accanto alla faccina dicono quante chiamate gli restano.</li>
-      <li>Con la spunta «Terzo obbligatorio» (in Nuova partita): se bussano esattamente in due, il mazziere deve entrare come terzo; se il mazziere è già uno dei due, entra il primo che ha passato dopo di lui. Chi entra per obbligo gioca come gli altri: può cambiare le carte, deve superare e, se non fa prese, va in bestia. Con un solo bussante vale la regola normale.</li>
+      <li><b>Buio</b> (se attivato in Opzioni): chi parla per primo, cioè il giocatore dopo il mazziere, può chiamare il buio invece di bussare o passare. Giocano tutti e quattro con le carte ricevute, senza cambio. Per il resto vale tutto come in una mano normale: chi non fa prese va in bestia. Ogni giocatore può chiamarlo al massimo due volte per partita: le due lune accanto alla faccina dicono quante chiamate gli restano.</li>
+      <li><b>Terzo obbligatorio</b> (se attivato in Opzioni): se bussano esattamente in due, il mazziere deve entrare come terzo; se il mazziere è già uno dei due, entra il primo che ha passato dopo di lui. Chi entra per obbligo gioca come gli altri: può cambiare le carte, deve superare e, se non fa prese, va in bestia. Con un solo bussante vale la regola normale.</li>
       <li>La partita finisce quando qualcuno resta senza fiches: vince chi ne ha di più e prende anche le fiches rimaste nel piatto (in caso di pari, se le dividono).</li>
       <li>Non si gioca con il piatto sicuro né con le varianti (giro cieco, buio, cucù, a perdere).</li>
     </ul></div>
@@ -262,8 +262,21 @@ html.full #hand{--hw:min(15vw,66px,calc(var(--vh,700px)*.075))}
 #splash h1 .g{color:var(--acc)}
 #splash .sver{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:10px;z-index:3;font:500 12px/1.3 system-ui,sans-serif;color:#ffffffe6;background:#000000a6;padding:3px 9px;border-radius:8px;pointer-events:none;text-align:right;max-width:calc(100vw - 20px)}
 .box label.ctr,.box h2.ctr,.box p.ctr{text-align:center}
-.box label.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 0 0;cursor:pointer}
-.box .chk input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--acc);cursor:pointer}
+.box .fp{display:flex;align-items:center;gap:8px;margin-top:16px}
+.box .fp label{margin:0;white-space:nowrap;flex:none}
+.box .fp input{width:0;flex:0 1 64px;min-width:46px;min-height:38px;height:38px;margin:0;padding:4px 6px;text-align:center}
+.box .fp label[for=po]{margin-left:auto}
+.box .fp #nm{flex:1 1 0;text-align:left;padding:4px 10px}
+.box .fp input{appearance:textfield;-moz-appearance:textfield}.box .fp input::-webkit-inner-spin-button,.box .fp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media (max-width:385px){.box .fp{gap:5px}.box .fp label{font-size:14px}}@media (max-width:340px){.box .fp label{font-size:13px}.box .fp input{min-width:40px;padding:4px 2px}}
+@media (max-width:340px){.box .row .btn{padding:0 12px}}
+.opts{margin:14px 0 6px;border-top:1px solid var(--line)}
+.opts button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.opts span{flex:1}
+.opts b::after{content:'No';color:var(--mut)}.opts [aria-checked=true] b::after{content:'Sì';color:var(--felt)}
+.opts i{position:relative;flex:none;width:54px;height:30px;border-radius:15px;background:#b9b09c;transition:background .15s}
+.opts i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
+.opts [aria-checked=true] i{background:var(--felt)}.opts [aria-checked=true] i::after{transform:translateX(24px)}
 #upd{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:#000000a6}
 #upd .ub{background:#fffaf0;color:#1f1a14;border-radius:18px;padding:22px;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 10px 40px #000a}
 #upd h2,#upd p{margin:0}#upd .btn{min-height:50px;font-size:18px}#upd .btn:not(.pri){background:#fff;color:#1f1a14}
@@ -284,7 +297,7 @@ const NM={1:'Asso',2:'Due',3:'Tre',4:'Quattro',5:'Cinque',6:'Sei',7:'Sette',8:'F
 /* forza di presa: Re, Cavallo, Fante, 7 … 2, Asso */
 const ST={10:10,9:9,8:8,7:7,6:6,5:5,4:4,3:3,2:2,1:1};
 /* versione del gioco: aggiornarla a ogni nuova versione del file */
-const VERSION='Ver.46';
+const VERSION='Ver.47';
 /* pulsante Esci: compare solo nell'app Android che espone AndroidApp.exit() */
 const canExit=(()=>{try{return !!(window.AndroidApp&&typeof window.AndroidApp.exit==='function')}catch(e){return false}})();
 const DIFF=['Facile','Medio','Difficile'];
@@ -458,10 +471,10 @@ function card(c,cls='',extra=''){
 
 /* ---------- stato e motore ---------- */
 let G=null,tok=0,pend=null;
-let cfg={d:1,f:10,p:1,n:'',v:2,a:0,t3:false};
+let cfg={d:1,f:10,p:1,n:'',v:2,a:0,t3:false,bo:false};
 const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 try{const sv=JSON.parse(localStorage.getItem('bestia5')||'{}');if(sv.v!==2){sv.f=10;sv.v=2}Object.assign(cfg,sv)}catch(e){}
-cfg.a=Math.min(5,Math.max(0,Math.round(+cfg.a)||0));cfg.t3=cfg.t3===true;
+cfg.a=Math.min(5,Math.max(0,Math.round(+cfg.a)||0));cfg.t3=cfg.t3===true;cfg.bo=cfg.bo===true;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SK='bestia5.game';let SV=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -480,13 +493,13 @@ function sortH(){const tr=G.trump;G.P[0].hand.sort((a,b)=>((a.s===tr?9:a.s)-(b.s
 function start(){
   tok++;pend=null;
   const myName=esc(cfg.n.trim()||'Tu');
-  G={start:cfg.f,P:NAMES.map((n,i)=>({name:i===0?myName:n,human:i===0,fi:cfg.f,hand:[],tricks:0,st:'wait',buio:2})),dealer:cryptoSeed()[0]%4,piatto:0,posta:cfg.p,diff:cfg.d,no:0,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,av:cfg.a,t3:cfg.t3};
+  G={start:cfg.f,P:NAMES.map((n,i)=>({name:i===0?myName:n,human:i===0,fi:cfg.f,hand:[],tricks:0,st:'wait',buio:cfg.bo?2:0})),dealer:cryptoSeed()[0]%4,piatto:0,posta:cfg.p,diff:cfg.d,no:0,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,av:cfg.a,t3:cfg.t3,bo:cfg.bo};
   setTlv();
   loop(tok);
 }
 function resumeGame(S){
   tok++;pend=null;
-  G={start:S.start,P:S.names.map((n,i)=>({name:n,human:i===0,fi:S.fi[i],hand:[],tricks:0,st:'wait',buio:Array.isArray(S.bu)?S.bu[i]:2})),dealer:S.dealer,piatto:S.piatto,posta:S.posta,diff:S.diff,no:S.no,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,resume:S,av:S.av!=null?S.av:cfg.a,t3:S.t3===true};
+  G={start:S.start,P:S.names.map((n,i)=>({name:n,human:i===0,fi:S.fi[i],hand:[],tricks:0,st:'wait',buio:Array.isArray(S.bu)?S.bu[i]:0})),dealer:S.dealer,piatto:S.piatto,posta:S.posta,diff:S.diff,no:S.no,log:[],trick:[],act:[],turn:-1,win:-1,sel:new Set(),phase:'',msg:'',bris:null,stock:[],res:null,resume:S,av:S.av!=null?S.av:cfg.a,t3:S.t3===true,bo:S.bo!==undefined?S.bo===true:Array.isArray(S.bu)};
   setTlv();
   loop(tok);
 }
@@ -495,7 +508,7 @@ async function loop(t){try{for(;;){await hand(t);if(G.over)return}}catch(e){if(e
 async function hand(t){
   const P=G.P;
   if(G.resume){SV=G.resume;G.resume=null;G.replay=SV.acts.slice()}
-  else{SV={no:G.no,dealer:G.dealer,piatto:G.piatto,fi:P.map(x=>x.fi),names:P.map(x=>x.name),diff:G.diff,posta:G.posta,start:G.start,av:G.av,t3:G.t3,bu:P.map(x=>x.buio),bv:1,seed:cryptoSeed(),acts:[]};G.replay=[];saveGame()}
+  else{SV={no:G.no,dealer:G.dealer,piatto:G.piatto,fi:P.map(x=>x.fi),names:P.map(x=>x.name),diff:G.diff,posta:G.posta,start:G.start,av:G.av,t3:G.t3,bo:G.bo,bu:P.map(x=>x.buio),bv:1,seed:cryptoSeed(),acts:[]};G.replay=[];saveGame()}
   seedRnd(SV.seed);
   G.no++;
   Object.assign(G,{trick:[],played:[],voids:[0,1,2,3].map(()=>new Set()),disc:[[],[],[],[]],act:[],win:-1,msg:''});
@@ -655,7 +668,7 @@ function seat(p){
   const tg=x.st==='in'?(x.bl?'<span class="tag in">Buio</span>':x.forced?'<span class="tag in">Obbligato</span>':'<span class="tag in">Bussa</span>'):x.st==='out'?'<span class="tag out">Passa</span>':'';
   const dl=G.dealer===p?'<span class="tag">Mazziere</span>':'';
   const backs=p?`<div class="backs">${x.hand.map(()=>card(null)).join('')}</div>`:'';
-  const mo=`<span class="moons" role="img" aria-label="Buio: ${x.buio} su 2 chiamate rimaste">${[0,1].map(i=>`<svg viewBox="0 0 24 24" class="${i<x.buio?'':'off'}"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z"/></svg>`).join('')}</span>`;
+  const mo=!G.bo?'':`<span class="moons" role="img" aria-label="Buio: ${x.buio} su 2 chiamate rimaste">${[0,1].map(i=>`<svg viewBox="0 0 24 24" class="${i<x.buio?'':'off'}"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z"/></svg>`).join('')}</span>`;
   const who=p?`<div class="avw"><div class="avatar" aria-hidden="true"></div>${mo}</div><div class="nm">${x.name}</div>`:`<div class="who"><div class="avatar fA${G.av||0}" aria-hidden="true"></div>${mo}<div class="nm">${x.name}</div></div>`;
   return `${who}<div class="fi">${pileHTML(x.fi)}</div><div>${dl}${tg}</div><div class="pips" aria-label="${x.tricks} prese">${'<span class="pip"></span>'.repeat(x.tricks)}</div>${backs}`;
 }
@@ -850,13 +863,11 @@ function setup(){
   const v=draft||cfg;draft=null;
   showOv(`<h2 class="ctr">Nuova partita</h2><p class="ctr">Tu contro tre giocatori simulati</p>
   <div class="seg" role="group" aria-label="Difficoltà degli avversari">${DIFF.map((d,i)=>`<button data-act="diff" data-d="${i}" aria-pressed="${cfg.d===i}">${d}</button>`).join('')}</div>
-  <label for="nm">Il tuo nome</label><input id="nm" type="text" maxlength="16" autocomplete="given-name" placeholder="Tu" value="${esc(v.n)}">
+  <div class="fp"><label for="nm">Il tuo nome</label><input id="nm" type="text" maxlength="16" autocomplete="given-name" placeholder="Tu" value="${esc(v.n)}"></div>
   <label id="fl" class="ctr">Scegli la tua faccina</label><div class="faces" role="group" aria-labelledby="fl">${[0,1,2,3,4,5].map(i=>`<button class="fA${i}" data-act="face" data-a="${i}" aria-pressed="${cfg.a===i}" aria-label="Faccina ${i+1}"></button>`).join('')}</div>
-  <label for="fi">Fiches iniziali</label><input id="fi" type="number" inputmode="numeric" min="5" max="10000" value="${esc(v.f)}">
-  <label for="po">Puntata</label><input id="po" type="number" inputmode="numeric" min="1" max="100" value="${esc(v.p)}">
-  <label class="chk"><input id="t3" type="checkbox"${v.t3?' checked':''}> Terzo obbligatorio</label>
+  <div class="fp"><label for="fi">Fiches iniziali</label><input id="fi" type="number" inputmode="numeric" min="5" max="10000" value="${esc(v.f)}"><label for="po">Puntata</label><input id="po" type="number" inputmode="numeric" min="1" max="100" value="${esc(v.p)}"></div>
   ${storeOk?'':'<p class="hint">Qui il gioco non può salvare la partita: se il telefono ruota, la partita ricomincia. Blocca la rotazione dalle impostazioni rapide di Android, oppure apri il file con Opera.</p>'}
-  <div class="row"><button class="btn pri" data-act="start">Inizia</button><button class="btn" data-act="rules">Info</button>${G&&!G.over?'<button class="btn" data-act="close">Annulla</button>':''}</div>`);
+  <div class="row"><button class="btn pri" data-act="start">Inizia</button><button class="btn" data-act="opts">Opzioni</button><button class="btn" data-act="rules">Info</button>${G&&!G.over?'<button class="btn" data-act="close">Annulla</button>':''}</div>`);
 }
 function onCard(id){
   if(!pend||!G)return;
@@ -872,8 +883,13 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act;
   if(!a){onCard(+el.dataset.c);return}
   else if(a==='setup')setup();
+  else if(a==='opts'){
+    draft={n:$('#nm').value,f:$('#fi').value,p:$('#po').value};
+    showOv(`<h2 class="ctr">Opzioni</h2><div class="opts">${[['t3','Terzo obbligatorio'],['bo','Attiva buio']].map(([k,t])=>`<button role="switch" data-act="opt" data-k="${k}" aria-checked="${cfg[k]}"><span>${t}</span><b aria-hidden="true"></b><i aria-hidden="true"></i></button>`).join('')}</div><div class="row"><button class="btn pri" data-act="setup">OK</button></div>`);
+  }
+  else if(a==='opt'){const k=el.dataset.k;if(k==='t3'||k==='bo'){cfg[k]=!cfg[k];el.setAttribute('aria-checked',cfg[k]);store.set('bestia5',JSON.stringify(cfg))}}
   else if(a==='rules'){
-    draft={n:$('#nm').value,f:$('#fi').value,p:$('#po').value,t3:$('#t3').checked};
+    draft={n:$('#nm').value,f:$('#fi').value,p:$('#po').value};
     showOv(`<h2>Regole</h2><div class="rl">${$('#rules').innerHTML}</div><div class="row"><button class="btn pri" data-act="setup">Indietro</button></div>`);
   }
   else if(a==='rematch'){hideOv();start()}
@@ -885,7 +901,7 @@ document.addEventListener('click',e=>{
   else if(a==='face'){cfg.a=+el.dataset.a;document.querySelectorAll('[data-act=face]').forEach(b=>b.setAttribute('aria-pressed',b===el))}
   else if(a==='diff'){cfg.d=+el.dataset.d;document.querySelectorAll('[data-act=diff]').forEach(b=>b.setAttribute('aria-pressed',b===el))}
   else if(a==='start'){
-    cfg.n=$('#nm').value.trim().slice(0,16);cfg.f=Math.max(5,Math.round(+$('#fi').value)||10);cfg.p=Math.max(1,Math.round(+$('#po').value)||1);cfg.t3=$('#t3').checked;
+    cfg.n=$('#nm').value.trim().slice(0,16);cfg.f=Math.max(5,Math.round(+$('#fi').value)||10);cfg.p=Math.max(1,Math.round(+$('#po').value)||1);
     try{localStorage.setItem('bestia5',JSON.stringify(cfg))}catch(err){}
     hideOv();start();
   }
